@@ -53,7 +53,7 @@ def getting(clientt:client):
         "income_lpa": clientt.income_lpa, 
         "occupation": clientt.occupation
         })
-    print(pre)
-    return JSONResponse(status_code=200, content={'prediction': pre})
+    #print(pre)
+    return pre
     # except Exception as e:
     #     JSONResponse(status_code=500,content=str(e))

@@ -101,6 +101,25 @@
             font-weight: bold;
         }
 
+        #result .confidence {
+            margin-top: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        #result .probabilities {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #bfdbfe;
+            font-size: 13px;
+            font-weight: normal;
+            color: #475569;
+            display: flex;
+            justify-content: space-around;
+            gap: 8px;
+        }
+
         #error {
             color: #dc2626;
             text-align: center;
@@ -227,8 +246,27 @@
                 throw new Error(output.detail || "Prediction failed");
             }
 
-            resultDiv.innerText =
-                "Predicted Insurance Category: " + output.prediction;
+            const categoryEl = document.createElement("div");
+            categoryEl.textContent =
+                `Predicted Insurance Category: ${output.predicted_category}`;
+
+            const confidenceEl = document.createElement("div");
+            confidenceEl.className = "confidence";
+            confidenceEl.textContent =
+                `Confidence: ${(output.confidence * 100).toFixed(1)}%`;
+
+            resultDiv.replaceChildren(categoryEl, confidenceEl);
+
+            if (output.class_probabilities && typeof output.class_probabilities === "object") {
+                const probsEl = document.createElement("div");
+                probsEl.className = "probabilities";
+                for (const [label, prob] of Object.entries(output.class_probabilities)) {
+                    const item = document.createElement("span");
+                    item.textContent = `${label}: ${(prob * 100).toFixed(1)}%`;
+                    probsEl.appendChild(item);
+                }
+                resultDiv.appendChild(probsEl);
+            }
 
             resultDiv.style.display = "block";
 

@@ -22,7 +22,7 @@ def output(data:dict):
     }
 
     return {
-        "Predicted_category": str(pre),
+        "predicted_category": str(pre),
         "confidence": round(float(confidence), 4),
         "class_probabilities": class_probs
     }
