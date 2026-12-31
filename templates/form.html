@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Premium Predictor</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 18px;
+            text-align: center;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1e40af;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #error {
+            color: #dc2626;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Insurance Predictor</h1>
+    <p class="subtitle">Predict your insurance premium category using Machine Learning</p>
+
+    <form id="insuranceForm">
+
+        <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="age" min="0" max="100" required>
+        </div>
+
+        <div class="form-group">
+            <label>Weight (kg)</label>
+            <input type="number" id="weight" min="0.1" max="200" step="any" required>
+        </div>
+
+        <div class="form-group">
+            <label>Height (metres)</label>
+            <input type="number" id="height" min="0.1" max="3" step="any" required>
+        </div>
+
+        <div class="form-group">
+            <label>Annual Income (LPA)</label>
+            <input type="number" id="income_lpa" min="0" step="any" required>
+        </div>
+
+        <div class="form-group">
+            <label>Are you a smoker?</label>
+            <select id="smoker" required>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>City</label>
+            <input type="text" id="city" placeholder="Enter your city" required>
+        </div>
+
+        <div class="form-group">
+            <label>Occupation</label>
+            <select id="occupation" required>
+                <option value="student">Student</option>
+                <option value="retired">Retired</option>
+                <option value="freelancer">Freelancer</option>
+                <option value="government_job">Government Job</option>
+                <option value="business_owner">Business Owner</option>
+                <option value="unemployed">Unemployed</option>
+                <option value="private_job">Private Job</option>
+            </select>
+        </div>
+
+        <button type="submit" id="predictBtn">Predict Premium</button>
+
+    </form>
+
+    <div id="result"></div>
+    <p id="error"></p>
+
+</div>
+
+<script>
+
+    document.getElementById("insuranceForm").addEventListener("submit", async function(e) {
+
+        e.preventDefault();
+
+        const button = document.getElementById("predictBtn");
+        const resultDiv = document.getElementById("result");
+        const errorDiv = document.getElementById("error");
+
+        button.disabled = true;
+        button.innerText = "Predicting...";
+
+        resultDiv.style.display = "none";
+        errorDiv.innerText = "";
+
+        const data = {
+
+            age: Number(document.getElementById("age").value),
+
+            weight: Number(document.getElementById("weight").value),
+
+            height: Number(document.getElementById("height").value),
+
+            income_lpa: Number(document.getElementById("income_lpa").value),
+
+            smoker: document.getElementById("smoker").value === "true",
+
+            city: document.getElementById("city").value.trim(),
+
+            occupation: document.getElementById("occupation").value
+
+        };
+
+        try {
+
+            const response = await fetch("/predict", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(data)
+
+            });
+
+            const output = await response.json();
+
+            if (!response.ok) {
+                throw new Error(output.detail || "Prediction failed");
+            }
+
+            resultDiv.innerText =
+                "Predicted Insurance Category: " + output.prediction;
+
+            resultDiv.style.display = "block";
+
+        }
+
+        catch(error) {
+
+            errorDiv.innerText = error.message;
+
+            console.error(error);
+
+        }
+
+        finally {
+
+            button.disabled = false;
+            button.innerText = "Predict Premium";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
